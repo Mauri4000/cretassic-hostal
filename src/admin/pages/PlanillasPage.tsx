@@ -869,10 +869,12 @@ export default function PlanillasPage() {
     return entries.find(e => e.name.trim().toLowerCase() === member.name.trim().toLowerCase());
   }
 
-  const groups: { group: Group; members: StaffMember[] }[] = [
-    { group: 'recepcion', members: STAFF.filter(s => s.group === 'recepcion') },
-    { group: 'camarera',  members: STAFF.filter(s => s.group === 'camarera') },
-  ].filter(g => g.members.length > 0);
+  const groups: { group: Group; members: StaffMember[] }[] = (
+    [
+      { group: 'recepcion' as Group, members: STAFF.filter(s => s.group === 'recepcion') },
+      { group: 'camarera'  as Group, members: STAFF.filter(s => s.group === 'camarera') },
+    ] as { group: Group; members: StaffMember[] }[]
+  ).filter(g => g.members.length > 0);
 
   const th = 'px-3 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap';
   const td = 'px-3 py-2.5 text-sm';
