@@ -33,6 +33,12 @@ dist-ssr
 # Scripts with credentials — never commit
 scripts/
 
+# Personal / private data (never commit)
 import_blacklist.py
 LISTA NEGRA.xlsx
 supabase_blacklist.sql
+/PROYECTO.md
+/PROYECTO_CONTEXTO.md
+
+# One-off tools (not part of the app)
+stock-upload/
