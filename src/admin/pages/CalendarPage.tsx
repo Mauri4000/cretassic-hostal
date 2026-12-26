@@ -325,6 +325,7 @@ export default function CalendarPage() {
   // Mascota popup (from card menu)
   const [mascotaModal, setMascotaModal] = useState<{
     res: Reservation; extra_price: string; caja: string;
+    nights: string; unit_price: string;
   } | null>(null);
   const [pendingMascotaPrice, setPendingMascotaPrice] = useState<Record<string, string>>({});
 
@@ -4777,7 +4778,14 @@ export default function CalendarPage() {
                 className="w-full text-left px-4 py-2 text-sm font-semibold text-orange-600 hover:bg-orange-50">
                 🌅 Early Check-in
               </button>
-              <button onClick={() => { setMascotaModal({ res: cardMenu.res, extra_price: '', caja: 'CAJA MAYOR' }); setCardMenu(null); }}
+              <button onClick={() => {
+                const rr = cardMenu.res;
+                const defNights = (rr.check_in && rr.check_out)
+                  ? Math.max(1, Math.round((new Date(rr.check_out + 'T00:00:00').getTime() - new Date(rr.check_in + 'T00:00:00').getTime()) / 86400000))
+                  : 1;
+                setMascotaModal({ res: rr, extra_price: '', caja: 'CAJA MAYOR', nights: String(defNights), unit_price: '' });
+                setCardMenu(null);
+              }}
                 className="w-full text-left px-4 py-2 text-sm font-semibold text-teal-600 hover:bg-teal-50">
                 🐾 Mascota
               </button>
@@ -5623,16 +5631,34 @@ export default function CalendarPage() {
               </button>
             </div>
             <div className="px-6 py-5 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Monto a cobrar (Bs.)</label>
-                <input
-                  type="number" min={0} step={0.5}
-                  value={mascotaModal.extra_price}
-                  onChange={e => setMascotaModal(m => m ? { ...m, extra_price: e.target.value } : m)}
-                  placeholder="0.00"
-                  className="w-full border border-teal-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
-                  autoFocus
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Noches</label>
+                  <input
+                    type="number" min={1} step={1}
+                    value={mascotaModal.nights}
+                    onChange={e => setMascotaModal(m => m ? { ...m, nights: e.target.value } : m)}
+                    placeholder="1"
+                    className="w-full border border-teal-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Precio por noche (Bs.)</label>
+                  <input
+                    type="number" min={0} step={0.5}
+                    value={mascotaModal.unit_price}
+                    onChange={e => setMascotaModal(m => m ? { ...m, unit_price: e.target.value } : m)}
+                    placeholder="0.00"
+                    className="w-full border border-teal-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
+                    autoFocus
+                  />
+                </div>
+              </div>
+              <div className="flex items-center justify-between bg-teal-50 border border-teal-100 rounded-xl px-4 py-3">
+                <span className="text-sm font-medium text-teal-800">Total a cobrar</span>
+                <span className="text-lg font-bold text-teal-700">
+                  Bs. {((parseFloat(mascotaModal.nights) || 0) * (parseFloat(mascotaModal.unit_price) || 0)).toFixed(2)}
+                </span>
               </div>
               <div className="bg-teal-50 border border-teal-100 rounded-xl px-4 py-3 text-xs text-teal-600">
                 💡 El pago se registra desde el popup de <strong>Check out</strong>
@@ -5650,8 +5676,9 @@ export default function CalendarPage() {
                     has_pet: true,
                     updated_at: new Date().toISOString(),
                   }).eq('id', r.id);
-                  if (mascotaModal.extra_price) {
-                    setPendingMascotaPrice(prev => ({ ...prev, [r.id]: mascotaModal.extra_price }));
+                  const mascotaTotal = (parseFloat(mascotaModal.nights) || 0) * (parseFloat(mascotaModal.unit_price) || 0);
+                  if (mascotaTotal > 0) {
+                    setPendingMascotaPrice(prev => ({ ...prev, [r.id]: mascotaTotal.toFixed(2) }));
                   }
                   logActivity(profile?.id, profile?.name, 'Reserva editada', 'reservation', r.id, `Mascota ${r.room_id} — ${r.guest_name}`);
                   setMascotaModal(null);
